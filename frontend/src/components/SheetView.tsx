@@ -1,4 +1,5 @@
 import { LEVELS, MODES } from '../content';
+import { resultToGherkin } from '../lib/gherkin';
 import { resultToMarkdown } from '../lib/markdown';
 import type { Answer, Sheet } from '../types';
 import { MissingInfo } from './MissingInfo';
@@ -19,6 +20,8 @@ const time = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit'
 
 export function SheetView({ sheet, busy, onCopy, onAnswer, onAssume, onRepeat, onContinue, onRemove }: Props) {
   const { request, result } = sheet;
+  const bdd = result.mode === 'cases' || result.mode === 'validations';
+  const copyAll = () => onCopy(bdd ? resultToGherkin(result, request) : resultToMarkdown(result), 'ficha inteira');
   const technique = 'technique' in result ? result.technique : '';
 
   return (
@@ -78,8 +81,8 @@ export function SheetView({ sheet, busy, onCopy, onAnswer, onAssume, onRepeat, o
         <footer className="actions">
           {result.status === 'answered' && (
             <>
-              <button type="button" onClick={() => onCopy(resultToMarkdown(result), 'ficha inteira')}>
-                Copiar tudo
+              <button type="button" onClick={copyAll}>
+                {bdd ? 'Copiar tudo em BDD' : 'Copiar tudo'}
               </button>
               <button type="button" onClick={onContinue}>
                 Continuar daqui

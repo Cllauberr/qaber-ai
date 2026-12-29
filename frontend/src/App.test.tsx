@@ -2,7 +2,8 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from './App';
-import { resultToMarkdown, summarize } from './lib/markdown';
+import { resultToGherkin } from './lib/gherkin';
+import { summarize } from './lib/markdown';
 import type { Result } from './types';
 
 const cases: Result = {
@@ -18,9 +19,9 @@ const cases: Result = {
       title: 'Senha errada não libera o acesso',
       type: 'negative',
       priority: 'high',
-      precondition: 'Conta existe',
-      steps: ['Digitar a senha errada', 'Entrar'],
-      expected: 'Acesso recusado',
+      precondition: 'A conta existe',
+      steps: ['a pessoa digita a senha errada', 'a pessoa clica em Entrar'],
+      expected: 'O acesso é recusado.',
     },
   ],
 };
@@ -131,27 +132,49 @@ test('fichas sobrevivem ao recarregar e dados corrompidos são ignorados', async
   expect(screen.getByText('Comece por um exemplo')).toBeTruthy();
 });
 
-test('copiar gera checklist em markdown', async () => {
+test('copiar um caso gera um cenário em BDD', async () => {
   fetchMock.mockResolvedValue(reply(cases));
   const user = userEvent.setup();
   render(<App />);
   await user.click(button(/Login com senha errada/));
-  await user.click(await screen.findByRole('button', { name: 'Copiar TC-01' }));
+  await user.click(await screen.findByRole('button', { name: 'Copiar TC-01 em BDD' }));
   await screen.findByText('Copiado: TC-01');
-  const copied = await navigator.clipboard.readText();
-  expect(copied).toContain('### TC-01 · Senha errada não libera o acesso');
-  expect(copied).toContain('- [ ] Digitar a senha errada');
+  expect(await navigator.clipboard.readText()).toBe(
+    [
+      '@TC-01 @prioridade-alta @negativo',
+      'Cenário: Senha errada não libera o acesso',
+      '  Dado que a conta existe',
+      '  Quando a pessoa digita a senha errada',
+      '  E a pessoa clica em Entrar',
+      '  Então o acesso é recusado',
+    ].join('\n'),
+  );
 });
 
-test('markdown de validações escapa a barra vertical', () => {
-  const result: Result = {
+test('copiar tudo gera a funcionalidade completa em BDD', async () => {
+  fetchMock.mockResolvedValue(reply(cases));
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(button(/Login com senha errada/));
+  await user.click(await screen.findByRole('button', { name: 'Copiar tudo em BDD' }));
+  const copied = await navigator.clipboard.readText();
+  expect(copied).toMatch(/^# language: pt\nFuncionalidade: Como cliente cadastrado/);
+  expect(copied).toContain('  # Suposição: O e-mail já está confirmado');
+  expect(copied).toContain('\n  Cenário: Senha errada');
+});
+
+test('validações viram esquema do cenário com exemplos', () => {
+  const result = {
     ...needsInfo,
-    status: 'answered',
-    mode: 'validations',
+    status: 'answered' as const,
+    mode: 'validations' as const,
     technique: 'Valor limite',
-    items: [{ id: 'VL-01', value: 'a|b', kind: 'invalid', expected: 'Recusado' }],
+    items: [{ id: 'VL-01', value: 'a|b', kind: 'invalid' as const, expected: 'Recusado' }],
   };
-  expect(resultToMarkdown(result)).toContain('| VL-01 | a\\|b | Inválido | Recusado |');
+  const request = { mode: 'validations', level: 'pro', message: 'Campo nome.', answers: [], context: null, allow_assumptions: false } as const;
+  const text = resultToGherkin(result, { ...request, answers: [] });
+  expect(text).toContain('Funcionalidade: Campo nome\n');
+  expect(text).toContain('| VL-01 | a\\|b  | inválido | Recusado  |');
   expect(summarize(result)).toBe('VL-01: a|b (Inválido)');
 });
 

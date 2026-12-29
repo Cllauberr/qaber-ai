@@ -1,5 +1,6 @@
 import { KIND_LABEL, LAYER_LABEL, PRIORITY_LABEL, TYPE_LABEL } from '../content';
-import { automationToMarkdown, caseToMarkdown } from '../lib/markdown';
+import { caseToGherkin } from '../lib/gherkin';
+import { automationToMarkdown } from '../lib/markdown';
 import type { Result } from '../types';
 
 interface Props {
@@ -18,8 +19,8 @@ export function SheetBody({ result, onCopy }: Props) {
                 <span className="card-id">{item.id}</span>
                 <span className={`tag priority-${item.priority}`}>{PRIORITY_LABEL[item.priority]}</span>
                 <span className="tag">{TYPE_LABEL[item.type]}</span>
-                <button type="button" className="small" aria-label={`Copiar ${item.id}`} onClick={() => onCopy(caseToMarkdown(item), item.id)}>
-                  Copiar
+                <button type="button" className="small" aria-label={`Copiar ${item.id} em BDD`} onClick={() => onCopy(caseToGherkin(item), item.id)}>
+                  Copiar BDD
                 </button>
               </div>
               <h3>{item.title}</h3>

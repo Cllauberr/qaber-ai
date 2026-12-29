@@ -27,12 +27,13 @@ Use quando falta algo sem o qual você teria de inventar regra de negócio: quem
 MODE_PROMPTS = {
     "cases": """MODO: CASOS DE TESTE
 Transforme a história em poucos casos executáveis por alguém que não conhece o sistema.
-- title: o comportamento verificado, não a tela ("Senha errada não libera o acesso").
+- title: o comportamento verificado, não a tela, começando com maiúscula ("Senha errada não libera o acesso").
 - type: positive (caminho esperado), negative (entrada ou ação que deve ser recusada), edge (limite ou situação rara).
 - priority: high quando a falha impede o uso, perde dinheiro ou dados, ou expõe informação.
-- precondition: o estado necessário antes do primeiro passo.
-- steps: de 1 a 6 ações, uma por item, sem numeração e sem o resultado.
-- expected: um resultado observável, que dê para marcar como passou ou falhou.
+- Os três campos abaixo serão lidos como BDD. Escreva frases completas, com sujeito, no presente, começando com minúscula, sem repetir as palavras Dado, Quando ou Então.
+- precondition: o estado antes do primeiro passo, que continue "Dado que ...". Separe estados diferentes com "; ". Exemplo: "a conta ana@exemplo.com existe; a conta não está bloqueada".
+- steps: de 1 a 6 ações, uma por item, sem numeração e sem o resultado. Cada uma continua "Quando ...". Exemplo: "a cliente informa a senha Errada123".
+- expected: um resultado observável, que dê para marcar como passou ou falhou, e que continue "Então ...". Exemplo: "o acesso é recusado".
 - technique: o nome curto da técnica principal (partição de equivalência, valor limite, tabela de decisão, transição de estado).""",
     "validations": """MODO: VALIDAÇÕES
 Transforme o campo ou a regra em valores concretos para testar.
