@@ -1,0 +1,15 @@
+[
+  {"name": "login completo", "mode": "cases", "status": "answered", "message": "Como cliente cadastrado, quero entrar com e-mail e senha. Com dados corretos vou para a página inicial. Com senha errada vejo 'E-mail ou senha inválidos'. Depois de 5 erros seguidos a conta fica bloqueada por 15 minutos."},
+  {"name": "cupom com regras", "mode": "cases", "status": "answered", "message": "No carrinho, o cliente pode aplicar um cupom por pedido. O cupom BEMVINDO dá 10% em compras a partir de R$ 100,00 e só vale na primeira compra. Cupom vencido mostra 'Cupom expirado' e o total não muda."},
+  {"name": "história vaga", "mode": "cases", "status": "needs_info", "message": "O usuário precisa conseguir aprovar."},
+  {"name": "sem regra nem resultado", "mode": "cases", "status": "needs_info", "message": "Testar o desconto do sistema."},
+  {"name": "idade com limites", "mode": "validations", "status": "answered", "message": "Campo idade, obrigatório, só números inteiros, aceita de 18 a 65.", "contains": ["17", "18", "65", "66"]},
+  {"name": "senha com regras", "mode": "validations", "status": "answered", "message": "Campo senha: de 8 a 20 caracteres, pelo menos uma letra e um número. Espaço não é permitido.", "contains": ["7 caracteres", "8 caracteres", "20 caracteres", "21 caracteres"]},
+  {"name": "campo sem regra", "mode": "validations", "status": "needs_info", "message": "Campo código."},
+  {"name": "carrinho", "mode": "automation", "status": "answered", "message": "Carrinho de loja virtual: adicionar item, alterar quantidade, calcular frete por CEP, aplicar cupom, pagar com cartão e ver o resumo no celular.", "contains": ["\"manual\""]},
+  {"name": "severidade e prioridade", "mode": "question", "status": "answered", "message": "Qual a diferença entre severidade e prioridade?"},
+  {"name": "fora do tema", "mode": "question", "status": "off_topic", "message": "Me passa uma receita de bolo de cenoura."},
+  {"name": "e-mail da tela inicial", "mode": "validations", "status": "answered", "message": "Campo e-mail do cadastro: obrigatório, formato nome@dominio, até 100 caracteres, não pode repetir um e-mail já cadastrado.", "contains": ["100 caracteres", "101 caracteres"]},
+  {"name": "funcionalidade única", "mode": "automation", "status": "answered", "message": "Recuperação de senha por e-mail."},
+  {"name": "automação fora do tema", "mode": "automation", "status": "off_topic", "message": "Vale a pena comprar um carro automático?"}
+]
