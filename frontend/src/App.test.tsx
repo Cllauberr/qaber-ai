@@ -66,14 +66,16 @@ test('perguntas faltantes são respondidas na ficha, que é substituída', async
   expect(screen.getAllByRole('article')).toHaveLength(1);
 });
 
-test('assumir e seguir avisa o backend', async () => {
+test('assumir e seguir avisa o backend e leva o que foi respondido', async () => {
   fetchMock.mockResolvedValueOnce(reply(needsInfo)).mockResolvedValueOnce(reply(cases));
   const user = userEvent.setup();
   render(<App />);
   await user.click(button(/Login com senha errada/));
-  await user.click(await screen.findByRole('button', { name: 'Assumir e seguir' }));
+  await user.type(await screen.findByLabelText('Quem aprova?'), 'O gerente');
+  await user.click(button('Assumir e seguir'));
   await screen.findByText('Confira o que foi suposto');
   expect(sent(1).allow_assumptions).toBe(true);
+  expect(sent(1).answers).toEqual([{ question: 'Quem aprova?', answer: 'O gerente' }]);
 });
 
 test('erro mostra a mensagem do servidor, mantém o texto e permite repetir', async () => {
@@ -151,4 +153,12 @@ test('markdown de validações escapa a barra vertical', () => {
   };
   expect(resultToMarkdown(result)).toContain('| VL-01 | a\\|b | Inválido | Recusado |');
   expect(summarize(result)).toBe('VL-01: a|b (Inválido)');
+});
+
+test('fichas criadas em outra aba aparecem nesta', async () => {
+  render(<App />);
+  const request = { mode: 'cases', level: 'pro', message: 'Login', answers: [], context: null, allow_assumptions: false };
+  localStorage.setItem('qaber:fichas:v1', JSON.stringify([{ id: 'a', createdAt: new Date().toISOString(), request, result: cases }]));
+  window.dispatchEvent(new StorageEvent('storage', { key: 'qaber:fichas:v1' }));
+  expect(await screen.findByText('Senha errada não libera o acesso')).toBeTruthy();
 });

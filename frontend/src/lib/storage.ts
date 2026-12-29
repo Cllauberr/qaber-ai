@@ -2,7 +2,7 @@ import { MODES } from '../content';
 import type { Sheet } from '../types';
 
 // trocar a versão se o formato de Sheet mudar
-const KEY = 'qaber:fichas:v1';
+export const KEY = 'qaber:fichas:v1';
 export const MAX_SHEETS = 30;
 
 const isSheet = (value: unknown): value is Sheet => {

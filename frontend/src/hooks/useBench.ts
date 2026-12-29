@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { analyze } from '../api';
-import { loadSheets, MAX_SHEETS, saveSheets } from '../lib/storage';
+import { KEY, loadSheets, MAX_SHEETS, saveSheets } from '../lib/storage';
 import type { AnalyzeRequest, Sheet } from '../types';
 
 export interface Pending {
@@ -15,6 +15,15 @@ export function useBench() {
   const controller = useRef<AbortController | null>(null);
 
   useEffect(() => saveSheets(sheets), [sheets]);
+
+  useEffect(() => {
+    // outra aba alterou as fichas
+    const sync = (event: StorageEvent) => {
+      if (event.key === KEY || event.key === null) setSheets(loadSheets());
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
 
   async function run(request: AnalyzeRequest, replaces?: string): Promise<boolean> {
     if (controller.current) return false;

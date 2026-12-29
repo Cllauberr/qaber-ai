@@ -1,3 +1,4 @@
+import asyncio
 import json
 
 import groq
@@ -252,7 +253,7 @@ def test_largest_valid_request_fits(ai):
     body = {
         "mode": "cases",
         "message": emoji * 4000,
-        "answers": [{"question": emoji * 500, "answer": emoji * 500}] * 5,
+        "answers": [{"question": emoji * 500, "answer": emoji * 500}] * 12,
         "context": {"message": emoji * 4000, "summary": emoji * 2000},
     }
     content = json.dumps(body, ensure_ascii=False).encode()
@@ -275,3 +276,26 @@ def test_unknown_host_is_refused(ai):
 @pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json"])
 def test_docs_are_off_by_default(path):
     assert client.get(path).status_code == 404
+
+
+@pytest.mark.parametrize("disconnected, status", [(True, 499), (False, 504)])
+def test_ai_call_stops_on_cancel_or_timeout(monkeypatch, disconnected, status):
+    stopped = []
+
+    async def slow(_body):
+        try:
+            await asyncio.sleep(30)
+        finally:
+            stopped.append(True)
+
+    class FakeRequest:
+        async def is_disconnected(self):
+            await asyncio.sleep(0)
+            return disconnected
+
+    monkeypatch.setattr(bench.bench_service, "analyze", slow)
+    monkeypatch.setattr(settings, "total_timeout_seconds", 0.05)
+    with pytest.raises(llm.LLMError) as error:
+        asyncio.run(bench.run(None, FakeRequest()))
+    assert error.value.status_code == status
+    assert stopped == [True]

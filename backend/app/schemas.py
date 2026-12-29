@@ -25,7 +25,7 @@ class AnalyzeRequest(BaseModel):
     mode: Mode
     level: Level = "beginner"
     message: _text(4000)
-    answers: list[Answer] = Field(default_factory=list, max_length=5)
+    answers: list[Answer] = Field(default_factory=list, max_length=12)
     context: SheetContext | None = None
     allow_assumptions: bool = False
 

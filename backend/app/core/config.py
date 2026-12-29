@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     groq_reasoning_effort: str = "low"
     max_completion_tokens: int = 4096
     request_timeout_seconds: float = 45
+    total_timeout_seconds: float = 100
     cors_origins: str = "http://localhost:5173"
     allowed_hosts: str = "localhost,127.0.0.1"
     max_body_bytes: int = 100_000

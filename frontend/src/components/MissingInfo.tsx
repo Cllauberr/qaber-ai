@@ -6,7 +6,7 @@ interface Props {
   questions: string[];
   busy: boolean;
   onAnswer: (answers: Answer[]) => void;
-  onAssume: () => void;
+  onAssume: (answers: Answer[]) => void;
 }
 
 export function MissingInfo({ sheetId, questions, busy, onAnswer, onAssume }: Props) {
@@ -41,7 +41,7 @@ export function MissingInfo({ sheetId, questions, busy, onAnswer, onAssume }: Pr
         <button type="submit" className="primary" disabled={busy || !answers.length}>
           Responder e gerar
         </button>
-        <button type="button" disabled={busy} onClick={onAssume}>
+        <button type="button" disabled={busy} onClick={() => onAssume(answers)}>
           Assumir e seguir
         </button>
       </div>

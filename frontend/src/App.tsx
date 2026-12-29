@@ -2,11 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { Composer } from './components/Composer';
 import { Header } from './components/Header';
 import { SheetView } from './components/SheetView';
-import { EXAMPLES, MODES } from './content';
+import { EXAMPLES, MAX_ANSWERS, MODES } from './content';
 import { useBench } from './hooks/useBench';
 import { copyText } from './lib/clipboard';
 import { summarize } from './lib/markdown';
-import type { Level, Mode, Sheet } from './types';
+import type { AnalyzeRequest, Answer, Level, Mode, Sheet } from './types';
+
+const withAnswers = (request: AnalyzeRequest, answers: Answer[]): AnalyzeRequest => ({
+  ...request,
+  answers: [...request.answers, ...answers].slice(-MAX_ANSWERS),
+});
 
 export function App() {
   const { sheets, pending, failed, run, cancel, remove, clear } = useBench();
@@ -105,11 +110,8 @@ export function App() {
               sheet={sheet}
               busy={busy}
               onCopy={copy}
-              onAnswer={(answers) => {
-                const all = [...sheet.request.answers, ...answers].slice(-5);
-                run({ ...sheet.request, answers: all }, sheet.id);
-              }}
-              onAssume={() => run({ ...sheet.request, allow_assumptions: true }, sheet.id)}
+              onAnswer={(answers) => run(withAnswers(sheet.request, answers), sheet.id)}
+              onAssume={(answers) => run({ ...withAnswers(sheet.request, answers), allow_assumptions: true }, sheet.id)}
               onRepeat={() => run(sheet.request)}
               onContinue={() => continueFrom(sheet)}
               onRemove={() => {

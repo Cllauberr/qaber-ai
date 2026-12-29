@@ -9,7 +9,7 @@ interface Props {
   busy: boolean;
   onCopy: (text: string, what: string) => void;
   onAnswer: (answers: Answer[]) => void;
-  onAssume: () => void;
+  onAssume: (answers: Answer[]) => void;
   onRepeat: () => void;
   onContinue: () => void;
   onRemove: () => void;

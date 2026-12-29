@@ -1,6 +1,7 @@
 import type { Automation, Level, Mode, TestCase, Validation } from './types';
 
 export const MAX_MESSAGE = 4000;
+export const MAX_ANSWERS = 12;
 
 export const MODES: Record<Mode, { name: string; hint: string; label: string; placeholder: string }> = {
   cases: {

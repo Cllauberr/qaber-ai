@@ -8,7 +8,7 @@ Feito com React, TypeScript e Vite no frontend, FastAPI no backend e a API do Gr
 
 ## Como rodar
 
-Requisitos: Python 3.12+ e Node 22.22+.
+Requisitos: Python 3.12+ e Node 22.22.2+.
 
 Backend:
 
@@ -32,7 +32,7 @@ npm run dev
 
 A aplicação abre em http://localhost:5173.
 
-Com Docker: `docker compose up --build`.
+Com Docker, já com o `backend/.env` criado: `docker compose up --build`.
 
 ## Testes
 
@@ -49,7 +49,7 @@ npm test
 npm run lint
 ```
 
-`python -m evals.run`, no `backend`, testa as respostas da IA com histórias prontas e consome a cota da chave.
+`.venv\Scripts\python -m evals.run`, no `backend`, testa as respostas da IA com histórias prontas e consome a cota da chave.
 
 ## Observação
 
