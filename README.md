@@ -4,7 +4,7 @@ Ferramenta para QA que transforma uma história, um campo ou uma dúvida em mate
 
 Tem quatro modos: casos de teste, validações, automatizar ou não e dúvida rápida.
 
-Casos de teste e validações são copiados em BDD (Gherkin em português), prontos para o Cucumber ou para um ticket.
+Casos de teste e validações são copiados em BDD (Gherkin em português), prontos para um ticket. Para gerar um arquivo `.feature` completo, use **Copiar tudo em BDD**.
 
 Feito com React, TypeScript e Vite no frontend, FastAPI no backend e a API do Groq.
 

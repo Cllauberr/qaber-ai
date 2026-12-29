@@ -10,10 +10,11 @@ const KIND_NAME: Record<Validation['kind'], string> = { valid: 'válido', invali
 
 const inline = (text: string) => text.replace(/\s+/g, ' ').trim();
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-const cell = (text: string) => inline(text).replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
+// mantém espaços repetidos, que podem ser o próprio dado de teste
+const cell = (text: string) => text.replace(/\s*[\r\n]+\s*/g, ' ').trim().replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
 
 function phrase(text: string, prefix: RegExp): string {
-  const clean = inline(text).replace(prefix, '').replace(/[.;]+$/, '');
+  const clean = inline(text).replace(prefix, '').replace(/(?<!\.)\.$|;+$/, '');
   // só baixa a inicial de palavras comuns, para não estragar nomes e siglas
   return clean.replace(/^(A|O|As|Os|Um|Uma|Há|Existe|Nenhum|Nenhuma|Usuário|Cliente|Conta|Gerente)(?=\s)/, (w) => w.toLowerCase());
 }
@@ -25,7 +26,7 @@ function block(keyword: string, texts: string[], prefix: RegExp): string[] {
     .map((text, i) => `${i ? 'E' : keyword} ${text}`);
 }
 
-const parts = (text: string) => text.split(/;\s+/);
+const parts = (text: string) => text.split(/;\s+(?=(?:[^"]*"[^"]*")*[^"]*$)/);
 const indent = (lines: string[], size: number) => lines.map((line) => (line ? ' '.repeat(size) + line : line));
 
 function scenario(item: TestCase): string[] {
@@ -34,9 +35,9 @@ function scenario(item: TestCase): string[] {
     `Cenário: ${capitalize(inline(item.title))}`,
     ...indent(
       [
-        ...block('Dado que', parts(item.precondition), /^(dado\s+)?que\s+/i),
-        ...block('Quando', item.steps, /^quando\s+/i),
-        ...block('Então', parts(item.expected), /^então\s+/i),
+        ...block('Dado que', parts(item.precondition), /^(dado\s+(que\s+)?|que\s+|e\s+)/i),
+        ...block('Quando', item.steps, /^(quando|e)\s+/i),
+        ...block('Então', parts(item.expected), /^(então|e)\s+/i),
       ],
       2,
     ),
@@ -61,7 +62,8 @@ function outline(items: Validation[]): string[] {
 }
 
 function featureName(request: AnalyzeRequest): string {
-  const text = (request.context?.message ?? request.message).trim().split(/\n|[.!?]\s/)[0];
+  const line = (request.context?.message ?? request.message).trim().split('\n')[0].replace(/^(\d+[.)]|[-*#]+)\s+/, '');
+  const text = line.match(/^(.{15,}?)[.!?]\s/)?.[1] ?? line;
   const name = capitalize(inline(text).replace(/[.:]+$/, ''));
   return name.length <= 100 ? name : `${name.slice(0, 100).replace(/\s+\S*$/, '')}...`;
 }

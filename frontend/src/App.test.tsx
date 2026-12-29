@@ -185,3 +185,26 @@ test('fichas criadas em outra aba aparecem nesta', async () => {
   window.dispatchEvent(new StorageEvent('storage', { key: 'qaber:fichas:v1' }));
   expect(await screen.findByText('Senha errada não libera o acesso')).toBeTruthy();
 });
+
+test('BDD preserva o dado de teste e não repete palavras-chave', () => {
+  const request = { mode: 'cases', level: 'pro', message: '1. Login do usuário. Com senha.', answers: [], context: null, allow_assumptions: false } as const;
+  const item = {
+    ...(cases as Extract<Result, { mode: 'cases' }>).items[0],
+    precondition: 'Dado que a conta existe; e o acesso está liberado',
+    steps: ['Quando a pessoa entra', 'E a pessoa confirma'],
+    expected: 'Então a tela mostra "Erro; tente de novo" e Carregando...',
+  };
+  const text = resultToGherkin({ ...cases, mode: 'cases', technique: '', items: [item] }, { ...request, answers: [] });
+  expect(text).toContain('Funcionalidade: Login do usuário\n');
+  expect(text).toContain(
+    [
+      '    Dado que a conta existe',
+      '    E o acesso está liberado',
+      '    Quando a pessoa entra',
+      '    E a pessoa confirma',
+      '    Então a tela mostra "Erro; tente de novo" e Carregando...',
+    ].join('\n'),
+  );
+  const value = { id: 'VL-01', value: 'Ana  Silva', kind: 'invalid' as const, expected: 'Recusado' };
+  expect(resultToGherkin({ ...cases, mode: 'validations', technique: '', items: [value] }, { ...request, answers: [] })).toContain('| Ana  Silva |');
+});
