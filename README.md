@@ -1,10 +1,13 @@
-# QAber.ai
+# **QAber.ai** aquele colega de QA que nunca se cansa de perguntar "tá, mas e se o usuário deixar o campo vazio?".
+Você joga nele uma história, um campo ou uma dúvida, e ele devolve material de teste. Se a história vier pela metade, ele não finge que entendeu: pergunta o que falta antes de responder.
 
-Ferramenta para QA que transforma uma história, um campo ou uma dúvida em material de teste. Quando falta informação, ela pergunta antes de responder.
+Ele trabalha em quatro modos:
+- **Casos de teste:** o que testar na história, inclusive o que ninguém lembrou.
+- **Validações:** tudo que pode dar errado naquele campo "simplesinho".
+- **Automatizar ou não:** ajuda a decidir se vale o esforço ou se é melhor testar na mão.
+- **Dúvida rápida:** para aquela pergunta que você ia mandar no grupo.
 
-Tem quatro modos: casos de teste, validações, automatizar ou não e dúvida rápida.
-
-Casos de teste e validações são copiados em BDD (Gherkin em português), prontos para um ticket. Para gerar um arquivo `.feature` completo, use **Copiar tudo em BDD**.
+Casos de teste e validações já saem em BDD, em português, prontos para colar no ticket. Você fica com a melhor parte: achar o bug antes do cliente.
 
 Feito com React, TypeScript e Vite no frontend, FastAPI no backend e a API do Groq.
 
