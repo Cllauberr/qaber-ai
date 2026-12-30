@@ -1,6 +1,8 @@
 # **QAber.ai** aquele colega de QA que nunca se cansa de perguntar "tá, mas e se o usuário deixar o campo vazio?".
 Você joga nele uma história, um campo ou uma dúvida, e ele devolve material de teste. Se a história vier pela metade, ele não finge que entendeu: pergunta o que falta antes de responder.
 
+[![CI](https://github.com/Cllauberr/qaber-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Cllauberr/qaber-ai/actions/workflows/ci.yml)
+
 Ele trabalha em quatro modos:
 - **Casos de teste:** o que testar na história, inclusive o que ninguém lembrou.
 - **Validações:** tudo que pode dar errado naquele campo "simplesinho".
